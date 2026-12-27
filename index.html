@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="no-js">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,558 +11,1136 @@
   <title>小轲-小轲的个人主页</title>
   <link rel="icon" href="favicon.ico">
   <link rel="apple-touch-icon" href="favicon.ico">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script>
+    /* 尽早随机选定壁纸并预加载：不等 DOMContentLoaded、不等任何外部脚本 */
+    (function () {
+      var root = document.documentElement;
+      root.classList.remove("no-js");
+      root.classList.add("js");
+      var list = [
+        "assets/images/bg2.jpeg",
+        "assets/images/bg3.jpg",
+        "assets/images/bg4.jpg",
+        "assets/images/bg6.jpg",
+        "assets/images/bg7.jpg",
+        "assets/images/bg8.jpg",
+        "assets/images/bg9.jpg",
+        "assets/images/bg10.jpg",
+        "assets/images/bg11.jpg"
+      ];
+      var last = null;
+      try { last = sessionStorage.getItem("keshaowl_last_bg"); } catch (e) {}
+      var pool = list.filter(function (u) { return u !== last; });
+      var pick = (pool.length ? pool : list)[Math.floor(Math.random() * (pool.length ? pool.length : list.length))];
+      window.__bgList = list;
+      window.__bgPick = pick;
+      root.style.setProperty("--bg-init", 'url("' + pick + '")');
+      var pre = document.createElement("link");
+      pre.rel = "preload";
+      pre.as = "image";
+      pre.href = pick;
+      document.head.appendChild(pre);
+      try { sessionStorage.setItem("keshaowl_last_bg", pick); } catch (e) {}
+    })();
+  </script>
   <style>
     :root {
-      --ink: #f4f5f7;
-      --ink-dim: rgba(244, 245, 247, .68);
-      --ink-faint: rgba(244, 245, 247, .42);
+      --ink: rgba(249, 250, 252, .97);
+      --ink-body: rgba(244, 246, 250, .86);
+      --ink-dim: rgba(244, 246, 250, .70);
+      --ink-faint: rgba(244, 246, 250, .58);
       --hair: rgba(255, 255, 255, .16);
-      --panel: rgba(20, 22, 28, .34);
+      --hair-strong: rgba(255, 255, 255, .34);
+      --glass: linear-gradient(180deg, rgba(255, 255, 255, .10) 0%, rgba(255, 255, 255, .045) 100%);
+      --glass-hover: linear-gradient(180deg, rgba(255, 255, 255, .17) 0%, rgba(255, 255, 255, .08) 100%);
+      --ease-out: cubic-bezier(.22, 1, .36, 1);
+      --mx: 36%;
+      --my: 50%;
+      --scrim-alpha: .85;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
-    html, body { height: 100%; }
+    html { background: #0d121a; -webkit-text-size-adjust: 100%; }
 
     body {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
-        "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
       color: var(--ink);
-      background: #11151c;
-      overflow: hidden;
+      background: #0d121a;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
-      /* 全局文字投影：亮色壁纸下也能撑住可读性 */
-      text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 0 12px rgba(0, 0, 0, .35);
+      -webkit-tap-highlight-color: transparent;
     }
 
-    /* 背景层 + 三层降级的兜底渐变 */
-    #bg {
+    :focus-visible {
+      outline: 2px solid rgba(255, 255, 255, .78);
+      outline-offset: 3px;
+    }
+
+    /* ===== 壁纸双层交叉淡化 + 缓慢呼吸缩放 ===== */
+    .bg-stack {
       position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
       inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background: radial-gradient(120% 90% at 18% 12%, #1d2b38 0%, #121922 52%, #0b0e14 100%);
+    }
+    .bg-layer {
+      position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
+      inset: 0;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 1.2s ease;
+    }
+    .bg-layer.is-active { opacity: 1; }
+    .bg-drift {
+      position: absolute;
+      top: -3%; right: -3%; bottom: -3%; left: -3%;
+      inset: -3%;
       background-size: cover;
       background-position: center;
-      background-color: #11151c;
-      background-image:
-        radial-gradient(120% 90% at 18% 12%, #20303a 0%, #141a22 48%, #0c0f15 100%);
-      opacity: 0;
-      transform: scale(1.04);
-      transition: opacity 1.1s ease, transform 6s ease;
-      z-index: -2;
+      background-repeat: no-repeat;
+      animation: kenburns 34s ease-in-out infinite alternate;
     }
-    #bg.loaded { opacity: 1; transform: scale(1); }
-    body.no-bg #bg { opacity: 1; transform: scale(1); }
+    body.posts-open .bg-drift { animation-play-state: paused; }
+    #bgA .bg-drift { background-image: var(--bg-init); }
+    #bgB { z-index: 2; }
+    #bgA.is-top, #bgB.is-top { z-index: 3; }
 
-    /* 压暗，保证文字可读；强度由 --mask 控制，JS 会按壁纸亮度自适应 */
-    #bg::after {
+    @keyframes kenburns {
+      from { transform: scale(1) translate3d(0, 0, 0); }
+      to { transform: scale(1.07) translate3d(-.8%, -.5%, 0); }
+    }
+
+    /* 跟随文字真实位置的柔光遮罩 + 底部锚定压暗 */
+    .bg-scrim { position: absolute; top: 0; right: 0; bottom: 0; left: 0; inset: 0; z-index: 5; }
+    .bg-scrim::before {
       content: "";
       position: absolute;
+      top: 0; right: 0; bottom: 0; left: 0;
       inset: 0;
-      opacity: var(--mask, .85);
+      opacity: var(--scrim-alpha);
       transition: opacity .9s ease;
-      /* 缓动渐变（多段近似 ease 曲线）：明暗过渡丝滑羽化，避免线性渐变的生硬边界 */
       background:
-        linear-gradient(90deg,
-          rgba(8, 10, 14, .60) 0%,
-          rgba(8, 10, 14, .54) 9%,
-          rgba(8, 10, 14, .46) 18%,
-          rgba(8, 10, 14, .37) 28%,
-          rgba(8, 10, 14, .28) 38%,
-          rgba(8, 10, 14, .20) 48%,
-          rgba(8, 10, 14, .13) 58%,
-          rgba(8, 10, 14, .08) 68%,
-          rgba(8, 10, 14, .04) 78%,
-          rgba(8, 10, 14, .015) 89%,
-          rgba(8, 10, 14, 0) 100%),
+        radial-gradient(ellipse 44rem 29rem at var(--mx) var(--my),
+          rgba(6, 9, 14, .64) 0%,
+          rgba(6, 9, 14, .44) 36%,
+          rgba(6, 9, 14, .20) 64%,
+          rgba(6, 9, 14, 0) 100%),
         linear-gradient(180deg,
-          rgba(8, 10, 14, .20) 0%,
-          rgba(8, 10, 14, .09) 12%,
-          rgba(8, 10, 14, 0) 28%,
-          rgba(8, 10, 14, 0) 60%,
-          rgba(8, 10, 14, .06) 74%,
-          rgba(8, 10, 14, .18) 87%,
-          rgba(8, 10, 14, .34) 100%);
+          rgba(6, 9, 14, .26) 0%,
+          rgba(6, 9, 14, 0) 22%,
+          rgba(6, 9, 14, 0) 70%,
+          rgba(6, 9, 14, .58) 100%);
     }
 
+    /* ===== 主舞台 ===== */
     .stage {
       position: relative;
-      height: 100dvh;
+      z-index: 1;
+      min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
-      padding: clamp(20px, 4vh, 40px) clamp(20px, 5vw, 48px);
+      padding: clamp(20px, 4vh, 40px) clamp(20px, 5vw, 56px);
     }
-
     .stage-body {
-      flex: 1;
-      min-height: 0;
+      flex: 1 0 auto;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 12px 0 24px;
     }
 
     main {
       position: relative;
-      flex: 0 1 640px;
-      min-width: 0;
+      width: min(640px, 100%);
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: flex-start;
     }
 
-    /* 跟随文字的羽化暗色光晕：边缘虚化无硬边，任何壁纸下都托住文字 */
-    main::before {
-      content: "";
-      position: absolute;
-      inset: -10% -18% -10% -20%;
-      z-index: -1;
-      pointer-events: none;
-      background: radial-gradient(125% 100% at 26% 50%,
-        rgba(6, 8, 12, .40) 0%,
-        rgba(6, 8, 12, .32) 26%,
-        rgba(6, 8, 12, .22) 44%,
-        rgba(6, 8, 12, .13) 60%,
-        rgba(6, 8, 12, .06) 74%,
-        rgba(6, 8, 12, .02) 85%,
-        rgba(6, 8, 12, 0) 94%);
-      filter: blur(22px);
+    /* 入场阶梯动画（仅 JS 可用时启用） */
+    .js [data-reveal] {
+      opacity: 0;
+      transform: translate3d(0, 14px, 0);
+    }
+    .js body.is-ready [data-reveal] {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      transition:
+        opacity .75s var(--ease-out) var(--d, 0ms),
+        transform .75s var(--ease-out) var(--d, 0ms);
     }
 
     .avatar {
-      width: 64px;
-      height: 64px;
+      display: block;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      border: 1px solid var(--hair);
       object-fit: cover;
       background: rgba(255, 255, 255, .06);
-      margin-bottom: clamp(16px, 3vh, 26px);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, .26),
+        0 0 0 5px rgba(255, 255, 255, .045),
+        0 12px 28px rgba(0, 0, 0, .32);
+      margin-bottom: clamp(16px, 2.6vh, 24px);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: .72rem;
+      font-weight: 500;
+      letter-spacing: .24em;
+      color: rgba(244, 246, 250, .72);
+      text-transform: uppercase;
+      margin-bottom: 8px;
     }
 
     h1 {
-      font-size: clamp(2.4rem, 7vw, 3.6rem);
+      font-size: clamp(2.8rem, 6vw, 4rem);
       font-weight: 600;
-      letter-spacing: -.02em;
-      line-height: 1.05;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, .55), 0 0 22px rgba(0, 0, 0, .4);
+      letter-spacing: .06em;
+      line-height: 1.1;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, .28);
     }
 
     .tagline {
       margin-top: 12px;
-      font-size: clamp(.92rem, 2.4vw, 1.02rem);
+      font-size: clamp(.92rem, 2vw, 1.02rem);
       font-weight: 400;
-      color: var(--ink-dim);
-      letter-spacing: .01em;
+      color: var(--ink-body);
+      letter-spacing: .03em;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, .3);
     }
-    .tagline span { color: var(--ink-faint); padding: 0 .55em; }
+    .tagline span { color: var(--ink-faint); padding: 0 .5em; }
 
     .bio {
-      margin-top: clamp(16px, 3vh, 22px);
+      margin-top: clamp(14px, 2.4vh, 20px);
       max-width: 30em;
-      font-size: clamp(.95rem, 2.5vw, 1.06rem);
-      font-weight: 300;
-      line-height: 1.7;
-      color: var(--ink-dim);
+      font-size: clamp(.96rem, 2vw, 1.08rem);
+      font-weight: 400;
+      line-height: 1.8;
+      letter-spacing: .04em;
+      color: var(--ink-body);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, .3);
     }
 
-    /* 一言 */
+    /* ===== 一言（原版极简样式：细线引用，点文字换一句） ===== */
     .saying {
-      margin-top: clamp(18px, 3.4vh, 26px);
+      margin-top: clamp(20px, 3.2vh, 28px);
       padding-left: 14px;
-      border-left: 2px solid var(--hair);
-      cursor: pointer;
+      border-left: 2px solid rgba(255, 255, 255, .2);
       max-width: 32em;
+      min-height: 3.6em;
+      cursor: default;
       user-select: none;
-      transition: opacity .35s ease;
+      transition: opacity .3s ease;
     }
+    .js .saying { cursor: pointer; }
     .saying p {
-      font-size: clamp(.9rem, 2.3vw, 1rem);
-      font-weight: 300;
-      font-style: italic;
-      line-height: 1.6;
+      font-size: clamp(.92rem, 2.1vw, 1rem);
+      font-weight: 400;
+      font-style: normal;
+      line-height: 1.65;
+      letter-spacing: .03em;
+      color: var(--ink-body);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, .3);
+    }
+    .saying .src {
+      display: block;
+      margin-top: 5px;
+      font-size: .8rem;
+      letter-spacing: .02em;
       color: var(--ink-dim);
     }
-    .saying .src { display: block; margin-top: 4px; font-style: normal; font-size: .8rem; color: var(--ink-faint); }
     .saying.swap { opacity: 0; }
 
-    /* 链接 */
+    /* ===== 链接胶囊 ===== */
     .links {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: clamp(22px, 4vh, 32px);
+      margin-top: clamp(24px, 3.6vh, 32px);
     }
-    .links a {
+    .links a, .links button {
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       padding: 9px 15px;
-      font-size: .9rem;
+      font-family: inherit;
+      font-size: .89rem;
       font-weight: 400;
+      line-height: 1.2;
       color: var(--ink);
       text-decoration: none;
-      border: 1px solid var(--hair);
+      border: 1px solid rgba(255, 255, 255, .19);
       border-radius: 999px;
-      background: var(--panel);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+      background: var(--glass);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 4px 16px rgba(0, 0, 0, .14);
+      cursor: pointer;
+      transition: border-color .22s ease, background .22s ease, transform .22s var(--ease-out), box-shadow .22s ease;
     }
-    .links a:hover {
-      border-color: rgba(255, 255, 255, .42);
-      background: rgba(255, 255, 255, .12);
+    .links a:hover, .links button:hover {
+      border-color: var(--hair-strong);
+      background: var(--glass-hover);
       transform: translateY(-2px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 8px 22px rgba(0, 0, 0, .2);
     }
-    .links svg { width: 16px; height: 16px; display: block; }
-    .posts-toggle { cursor: pointer; }
+    .links a:active, .links button:active {
+      transform: translateY(0) scale(.98);
+    }
+    .links svg { width: 16px; height: 16px; display: block; flex: 0 0 auto; }
+    .posts-toggle[aria-expanded="true"] {
+      border-color: rgba(255, 255, 255, .42);
+      background: rgba(255, 255, 255, .15);
+    }
 
-    /* ===== 最新博文面板 ===== */
-    /* 关闭时宽度为 0；展开时挤出右侧空间，主内容随之平滑左移 */
+    /* ===== 底部栏 + 换壁纸按钮 ===== */
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      font-size: .75rem;
+      line-height: 1.6;
+      color: var(--ink-dim);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+    }
+    .beian { display: flex; flex-direction: column; gap: 2px; }
+    .beian-sub { display: flex; flex-wrap: wrap; align-items: center; }
+    .beian a { color: var(--ink-dim); text-decoration: none; transition: color .2s ease; }
+    .beian a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .beian .dot { padding: 0 .45em; color: var(--ink-faint); }
+
+    .bg-switch {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: var(--ink-dim);
+      border: 1px solid rgba(255, 255, 255, .15);
+      border-radius: 50%;
+      background: rgba(20, 24, 32, .24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      cursor: pointer;
+      transition: background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .bg-switch:hover {
+      color: var(--ink);
+      border-color: rgba(255, 255, 255, .32);
+      background: rgba(255, 255, 255, .11);
+    }
+    .bg-switch svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+      transition: transform .5s var(--ease-out);
+    }
+
+    /* ===== 最新博文：桌面右侧浮层 / 窄屏底部 Sheet（不推挤主内容） ===== */
     .posts-panel {
-      flex: 0 0 0;
-      overflow: hidden;
-      align-self: center;
-      opacity: 0;
-      border-radius: 18px;
-      transition: flex-basis .45s cubic-bezier(.4, 0, .2, 1),
-                  margin-left .45s cubic-bezier(.4, 0, .2, 1),
-                  opacity .3s ease;
-    }
-    body.posts-open .posts-panel {
-      flex-basis: min(380px, 40vw);
-      margin-left: clamp(24px, 4vw, 56px);
-      opacity: 1;
-    }
-    .posts-inner {
-      width: min(380px, 40vw);
-      max-height: min(72vh, 560px);
-      box-sizing: border-box;
+      position: fixed;
+      z-index: 50;
       display: flex;
       flex-direction: column;
+      max-height: 78vh;
+      max-height: min(78vh, 620px);
+      max-height: min(78dvh, 620px);
       padding: 18px 18px 14px;
-      border: 1px solid var(--hair);
-      border-radius: 18px;
-      background: rgba(18, 20, 26, .55);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, .17);
+      background: rgba(16, 19, 26, .72);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .38), inset 0 1px 0 rgba(255, 255, 255, .08);
+      color: var(--ink);
+      visibility: hidden;
+      opacity: 0;
+      transition:
+        transform .45s var(--ease-out),
+        opacity .3s ease,
+        visibility 0s linear .45s;
+    }
+    .posts-panel.is-open {
+      visibility: visible;
+      opacity: 1;
+      transition:
+        transform .45s var(--ease-out),
+        opacity .32s ease,
+        visibility 0s;
     }
     .posts-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
+      flex: 0 0 auto;
     }
-    .posts-title { font-size: .95rem; font-weight: 600; letter-spacing: .02em; }
+    .posts-heading { display: flex; align-items: center; gap: 9px; }
+    .posts-heading::before {
+      content: "";
+      width: 3px;
+      height: 14px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #a5b4fc, #6ee7b7);
+    }
+    .posts-title { font-size: .96rem; font-weight: 600; letter-spacing: .03em; }
     .posts-close {
-      background: none;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
       border: none;
+      background: rgba(255, 255, 255, .06);
       color: var(--ink-dim);
-      font-size: 1.35rem;
-      line-height: 1;
       cursor: pointer;
-      padding: 0 4px;
-      transition: color .2s ease;
+      transition: background .2s ease, color .2s ease;
     }
-    .posts-close:hover { color: var(--ink); }
+    .posts-close:hover { background: rgba(255, 255, 255, .14); color: var(--ink); }
+    .posts-close svg { width: 15px; height: 15px; }
+
     .posts-body {
       overflow-y: auto;
+      overscroll-behavior: contain;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, .2) transparent;
+      min-height: 180px;
     }
+    .posts-body::-webkit-scrollbar { width: 5px; }
+    .posts-body::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); border-radius: 4px; }
+
     .post-card {
       display: flex;
       flex-direction: column;
       gap: 5px;
-      padding: 11px 12px;
-      border: 1px solid var(--hair);
+      padding: 12px 13px;
+      border: 1px solid rgba(255, 255, 255, .11);
       border-radius: 12px;
       text-decoration: none;
       color: var(--ink);
-      background: rgba(255, 255, 255, .04);
-      transition: border-color .2s ease, background .2s ease, transform .2s ease;
+      background: rgba(255, 255, 255, .045);
+      transition: border-color .2s ease, background .2s ease, transform .2s var(--ease-out);
+      animation: cardIn .4s var(--ease-out) both;
     }
     .post-card:hover {
-      border-color: rgba(255, 255, 255, .4);
+      border-color: rgba(255, 255, 255, .3);
       background: rgba(255, 255, 255, .1);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
     }
-    .post-card-title { font-size: .9rem; font-weight: 500; line-height: 1.35; }
-    .post-card-date { font-size: .72rem; color: var(--ink-faint); }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .post-card-title { font-size: .89rem; font-weight: 500; line-height: 1.42; }
+    .post-card-date { font-size: .73rem; color: var(--ink-faint); letter-spacing: .02em; }
     .post-card-desc {
-      font-size: .78rem;
-      line-height: 1.55;
+      font-size: .79rem;
+      line-height: 1.6;
       color: var(--ink-dim);
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    .posts-hint { font-size: .85rem; color: var(--ink-dim); line-height: 1.6; }
-    .posts-hint a { color: var(--ink); text-decoration: underline; }
+
+    /* 骨架屏 */
+    .sk-card {
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(255, 255, 255, .03);
+    }
+    .sk-line {
+      height: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+      background: linear-gradient(90deg, rgba(255,255,255,.06) 25%, rgba(255,255,255,.15) 50%, rgba(255,255,255,.06) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s ease-in-out infinite;
+    }
+    .sk-line:last-child { margin-bottom: 0; }
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    .posts-hint { font-size: .85rem; color: var(--ink-dim); line-height: 1.6; padding: 8px 2px; }
+    .posts-hint a { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+    .posts-foot {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 12px;
+    }
     .posts-more {
-      margin-top: 12px;
       font-size: .8rem;
       color: var(--ink-dim);
       text-decoration: none;
-      align-self: flex-end;
-      transition: color .2s ease;
+      transition: color .2s ease, transform .2s ease;
     }
-    .posts-more:hover { color: var(--ink); }
+    .posts-more:hover { color: var(--ink); transform: translateX(2px); }
 
-    footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      font-size: .72rem;
-      line-height: 1.5;
-      color: var(--ink-faint);
+    .sheet-backdrop {
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
+      inset: 0;
+      z-index: 45;
+      background: rgba(4, 6, 10, .58);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s ease, visibility 0s linear .3s;
     }
-    footer a { color: var(--ink-faint); text-decoration: none; }
-    footer a:hover { color: var(--ink-dim); }
-    .beian { display: flex; flex-direction: column; gap: 2px; }
-    .beian .dot { padding: 0 .4em; color: var(--ink-faint); }
 
-    /* 窄屏 / 移动端：博文面板交互体验不佳，直接隐藏按钮与面板 */
-    @media (max-width: 820px) {
-      .links a.posts-toggle { display: none; }
-      body.posts-open .posts-panel {
-        flex-basis: 0;
-        margin-left: 0;
-        opacity: 0;
+    /* QQ 复制轻提示：默认完全脱离文档流并隐藏 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      z-index: 80;
+      transform: translate(-50%, 10px);
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(18, 22, 30, .88);
+      border: 1px solid rgba(255, 255, 255, .18);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink-body);
+      font-size: .8rem;
+      letter-spacing: .02em;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .25s ease, transform .25s ease, visibility 0s linear .25s;
+    }
+    .toast.is-show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      transition: opacity .25s ease, transform .25s ease, visibility 0s;
+    }
+
+    @media (min-width: 1280px) {
+      .posts-panel {
+        top: 50%;
+        right: clamp(28px, 3.8vw, 64px);
+        width: min(380px, 31vw);
+        border-radius: 18px;
+        transform: translate3d(28px, -50%, 0) scale(.98);
       }
+      .posts-panel.is-open { transform: translate3d(0, -50%, 0) scale(1); }
     }
 
-    @media (max-width: 560px) {
-      main { justify-content: center; }
-      footer { font-size: .66rem; }
+    @media (max-width: 1279.98px) {
+      body.posts-open { overflow: hidden; }
+      body.posts-open .sheet-backdrop {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition: opacity .3s ease, visibility 0s;
+      }
+      .posts-panel {
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-height: 80vh;
+        max-height: min(80vh, 680px);
+        max-height: min(80dvh, 680px);
+        border-radius: 22px 22px 0 0;
+        border-bottom: none;
+        padding-top: 24px;
+        padding-bottom: max(16px, env(safe-area-inset-bottom));
+        transform: translate3d(0, 105%, 0);
+      }
+      .posts-panel::before {
+        content: "";
+        position: absolute;
+        top: 9px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 36px;
+        height: 4px;
+        border-radius: 4px;
+        background: rgba(255, 255, 255, .2);
+      }
+      .posts-panel.is-open { transform: translate3d(0, 0, 0); }
+    }
+
+    /* 手机竖屏：4 个主按钮规整四等分，最新博文整行通栏 */
+    @media (max-width: 640px) {
+      .stage { padding-left: 20px; padding-right: 20px; }
+      .links {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+        max-width: 420px;
+      }
+      .links a, .links button {
+        padding: 10px 4px;
+        font-size: .8rem;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .links svg { width: 15px; height: 15px; }
+      .links .posts-toggle { grid-column: 1 / -1; padding: 10px 12px; }
+      .avatar { width: 64px; height: 64px; }
+      .beian-sub { flex-direction: column; align-items: flex-start; }
+      .beian .dot { display: none; }
+      .footer { font-size: .72rem; align-items: flex-end; }
+    }
+
+    /* 横屏 / 矮屏：紧凑排布，超出时自然纵向滚动，绝不与底部重叠 */
+    @media (max-height: 560px) and (orientation: landscape) {
+      .stage { padding-top: 16px; padding-bottom: 16px; }
+      .stage-body { align-items: flex-start; padding: 4px 0 20px; }
+      .avatar { width: 48px; height: 48px; margin-bottom: 10px; }
+      .eyebrow { margin-bottom: 4px; font-size: .66rem; }
+      h1 { font-size: 2.3rem; }
+      .tagline { margin-top: 6px; }
+      .bio { margin-top: 10px; }
+      .links { margin-top: 16px; }
+      .footer { font-size: .7rem; }
+    }
+
+    /* 尊重系统减少动态效果偏好 */
+    @media (prefers-reduced-motion: reduce) {
+      .bg-drift, .sk-line, .post-card { animation: none !important; }
+      .js [data-reveal] { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .bg-layer, .posts-panel, .sheet-backdrop { transition-duration: .01s !important; }
     }
   </style>
 </head>
 <body>
-  <div id="bg"></div>
+  <div class="bg-stack" aria-hidden="true">
+    <div class="bg-layer is-active is-top" id="bgA"><div class="bg-drift"></div></div>
+    <div class="bg-layer" id="bgB"><div class="bg-drift"></div></div>
+    <div class="bg-scrim"></div>
+  </div>
 
   <div class="stage">
     <div class="stage-body">
-    <main>
-      <img class="avatar" src="https://q1.qlogo.cn/g?b=qq&nk=2501521908&s=100" alt="小轲" loading="lazy">
+      <main id="hero">
+        <img class="avatar" data-reveal style="--d:30ms"
+             src="https://q1.qlogo.cn/g?b=qq&nk=2501521908&s=140" alt="小轲头像" width="72" height="72"
+             referrerpolicy="no-referrer" fetchpriority="high"
+             onerror="this.onerror=null;this.src='https://q1.qlogo.cn/g?b=qq&nk=2501521908&s=100';">
 
-      <h1>小轲</h1>
+        <p class="eyebrow" data-reveal style="--d:90ms">KESHAOWL</p>
+        <h1 data-reveal style="--d:150ms">小轲</h1>
+        <p class="tagline" data-reveal style="--d:210ms">00 后<span>·</span>河北<span>·</span>后端研发工程师</p>
+        <p class="bio" data-reveal style="--d:270ms">在代码里寻找秩序，在生活里收藏热爱。</p>
 
-      <p class="tagline">00 后<span>·</span>河北<span>·</span>后端研发工程师</p>
+        <blockquote class="saying" id="sayingBox" data-reveal style="--d:330ms">
+          <p id="sayingText">万般皆是命，半点不由人。</p>
+          <span class="src" id="sayingSrc" style="display:none"></span>
+        </blockquote>
 
-      <p class="bio">
-        在代码里寻找秩序，在生活里收藏热爱。
-      </p>
-
-      <blockquote class="saying" id="saying" title="点一下换一句">
-        <p id="saying-text">正在找一句话……</p>
-      </blockquote>
-
-      <nav class="links">
-        <a href="https://52xk.cc/" target="_blank" rel="noopener" title="小轲博客">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4z"/><path d="M14 4v6h6"/><path d="M8 13h8M8 17h5"/></svg>
-          博客
-        </a>
-        <a href="mailto:zshuaike@outlook.com" title="发邮件给我">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-          邮箱
-        </a>
-        <a href="https://github.com/a2501521908" target="_blank" rel="noopener" title="GitHub">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5A10.5 10.5 0 0 0 8.68 22c.53.1.72-.23.72-.51v-1.8c-2.93.64-3.55-1.41-3.55-1.41-.48-1.22-1.17-1.55-1.17-1.55-.96-.65.07-.64.07-.64 1.06.08 1.62 1.09 1.62 1.09.94 1.62 2.47 1.15 3.07.88.1-.68.37-1.15.67-1.41-2.34-.27-4.8-1.17-4.8-5.2 0-1.15.41-2.09 1.09-2.83-.11-.27-.47-1.34.1-2.79 0 0 .89-.28 2.91 1.08a10.1 10.1 0 0 1 5.3 0c2.02-1.36 2.9-1.08 2.9-1.08.58 1.45.22 2.52.11 2.79.68.74 1.09 1.68 1.09 2.83 0 4.04-2.47 4.93-4.82 5.19.38.33.71.97.71 1.96v2.91c0 .28.19.62.73.51A10.5 10.5 0 0 0 12 1.5z"/></svg>
-          GitHub
-        </a>
-        <a href="tencent://Message/?uin=2501521908" title="QQ：2501521908">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c3.3 0 5.2 2.4 5.5 5 .3 2.3 1 3 1.7 4.4.5 1 .8 1.7.8 2.6 0 .9-.5 1.4-1.1 1.4-.6 0-1-.5-1.4-1.3-.3.9-.9 1.7-1.5 2.2.6.2 1.4.6 1.4 1.2 0 .8-1.6 1.4-4 1.4h-2.8c-2.4 0-4-.6-4-1.4 0-.6.8-1 1.4-1.2-.6-.5-1.2-1.3-1.5-2.2-.4.8-.8 1.3-1.4 1.3-.6 0-1.1-.5-1.1-1.4 0-.9.3-1.6.8-2.6.7-1.4 1.4-2.1 1.7-4.4C6.8 4.4 8.7 2 12 2z"/></svg>
-          QQ
-        </a>
-        <a class="posts-toggle" href="javascript:void(0)" title="最新博文" role="button" aria-expanded="false" aria-controls="posts">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a1 1 0 0 1 1 1v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>
-          最新博文
-        </a>
-      </nav>
-    </main>
-
-    <aside class="posts-panel" id="posts">
-      <div class="posts-inner">
-        <div class="posts-head">
-          <span class="posts-title">最新博文</span>
-          <button type="button" class="posts-close" id="posts-close" aria-label="关闭">×</button>
-        </div>
-        <div class="posts-body" id="posts-body">
-          <p class="posts-hint">正在加载……</p>
-        </div>
-        <a class="posts-more" href="https://52xk.cc/" target="_blank" rel="noopener">查看全部 →</a>
-      </div>
-    </aside>
+        <nav class="links" aria-label="链接" data-reveal style="--d:400ms">
+          <a href="https://52xk.cc/" target="_blank" rel="noopener" title="小轲博客">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h11l5 5v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4z"/><path d="M14 4v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+            博客
+          </a>
+          <a href="mailto:zshuaike@outlook.com" title="发邮件给我">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+            邮箱
+          </a>
+          <a href="https://github.com/a2501521908" target="_blank" rel="noopener" title="GitHub">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5A10.5 10.5 0 0 0 8.68 22c.53.1.72-.23.72-.51v-1.8c-2.93.64-3.55-1.41-3.55-1.41-.48-1.22-1.17-1.55-1.17-1.55-.96-.65.07-.64.07-.64 1.06.08 1.62 1.09 1.62 1.09.94 1.62 2.47 1.15 3.07.88.1-.68.37-1.15.67-1.41-2.34-.27-4.8-1.17-4.8-5.2 0-1.15.41-2.09 1.09-2.83-.11-.27-.47-1.34.1-2.79 0 0 .89-.28 2.91 1.08a10.1 10.1 0 0 1 5.3 0c2.02-1.36 2.9-1.08 2.9-1.08.58 1.45.22 2.52.11 2.79.68.74 1.09 1.68 1.09 2.83 0 4.04-2.47 4.93-4.82 5.19.38.33.71.97.71 1.96v2.91c0 .28.19.62.73.51A10.5 10.5 0 0 0 12 1.5z"/></svg>
+            GitHub
+          </a>
+          <a href="tencent://Message/?uin=2501521908" id="qqLink" title="QQ：2501521908（点击复制并尝试唤起）">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c3.3 0 5.2 2.4 5.5 5 .3 2.3 1 3 1.7 4.4.5 1 .8 1.7.8 2.6 0 .9-.5 1.4-1.1 1.4-.6 0-1-.5-1.4-1.3-.3.9-.9 1.7-1.5 2.2.6.2 1.4.6 1.4 1.2 0 .8-1.6 1.4-4 1.4h-2.8c-2.4 0-4-.6-4-1.4 0-.6.8-1 1.4-1.2-.6-.5-1.2-1.3-1.5-2.2-.4.8-.8 1.3-1.4 1.3-.6 0-1.1-.5-1.1-1.4 0-.9.3-1.6.8-2.6.7-1.4 1.4-2.1 1.7-4.4C6.8 4.4 8.7 2 12 2z"/></svg>
+            QQ
+          </a>
+          <button type="button" class="posts-toggle" id="postsToggle" aria-expanded="false" aria-controls="postsPanel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13a1 1 0 0 1 1 1v12a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2V5z"/><path d="M8 8h7M8 12h7M8 16h4"/></svg>
+            最新博文
+          </button>
+        </nav>
+      </main>
     </div>
 
-    <footer>
+    <footer class="footer" data-reveal style="--d:420ms">
       <div class="beian">
-        <span>© <span id="year"></span> 小轲</span>
-        <span>
+        <span>© <span id="year">2026</span> 小轲</span>
+        <span class="beian-sub">
           <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">京ICP备2021024856号-1</a>
           <span class="dot">·</span>
-          <a href="http://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11010602103479" target="_blank" rel="noopener">京公网安备 11010602103479号</a>
+          <a href="https://www.beian.gov.cn/portal/registerSystemInfo?recordcode=11010602103479" target="_blank" rel="noopener">京公网安备 11010602103479号</a>
         </span>
       </div>
+      <button type="button" class="bg-switch" id="bgSwitch" title="换一张壁纸" aria-label="换一张壁纸">
+        <svg id="bgSwitchIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+      </button>
     </footer>
   </div>
 
-  <script src="https://cdn.staticfile.net/jquery/3.7.1/jquery.min.js"></script>
+  <div class="sheet-backdrop" id="sheetBackdrop" aria-hidden="true"></div>
+
+  <aside class="posts-panel" id="postsPanel" aria-label="最新博文" aria-hidden="true" inert>
+    <div class="posts-head">
+      <div class="posts-heading"><h2 class="posts-title">最新博文</h2></div>
+      <button type="button" class="posts-close" id="postsClose" aria-label="关闭最新博文">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="posts-body" id="postsBody"></div>
+    <div class="posts-foot">
+      <a class="posts-more" href="https://52xk.cc/" target="_blank" rel="noopener">查看全部文章 →</a>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
-    jQuery(function ($) {
-      $("#year").text(new Date().getFullYear());
+    (function () {
+      "use strict";
 
-      /* ===================== 壁纸 =====================
-       * 从本地图片里随机选一张作为背景（每次打开/刷新随机）。
-       */
-      var WALLPAPERS = [
-        "assets/images/bg1.jpeg",
-        "assets/images/bg2.jpeg",
-        "assets/images/bg3.jpg",
-        "assets/images/bg4.jpg",
-        "assets/images/bg5.jpeg",
-        "assets/images/bg6.jpg"
-      ];
-      var bg = $("#bg");
+      var root = document.documentElement;
+      var body = document.body;
+      document.getElementById("year").textContent = String(new Date().getFullYear());
 
-      /* 按壁纸（左侧文字区）的亮度自适应遮罩浓度：
-       * 图越暗 → 遮罩越浅；图越亮 → 遮罩稍深以保证文字可读。
-       * 壁纸是同源本地图，canvas 采样不会触发跨域污染。 */
-      function adaptMask(image) {
+      /* 下一帧再播放入场阶梯动画，避免首帧前状态未生效 */
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { body.classList.add("is-ready"); });
+      });
+
+      var mainEl = document.getElementById("hero");
+
+      /* ===================== 壁纸与自适应局部遮罩 ===================== */
+      var WALLPAPERS = window.__bgList || [];
+      var bgA = document.getElementById("bgA");
+      var bgB = document.getElementById("bgB");
+      var layers = [bgA, bgB];
+      var activeIdx = 0;
+      var currentUrl = window.__bgPick || WALLPAPERS[0];
+      var imgCache = {};
+      var imgPromises = {};
+      var prefetchedUrl = null;
+      var lastFailedBg = null;
+      var prefetchTimer = null;
+      var bgSwitching = false;
+
+      function pickDifferent(exclude) {
+        var pool = WALLPAPERS.filter(function (u) { return u !== exclude && u !== lastFailedBg; });
+        if (!pool.length) pool = WALLPAPERS.filter(function (u) { return u !== exclude; });
+        return pool[Math.floor(Math.random() * pool.length)] || WALLPAPERS[0];
+      }
+
+      /* 同一张图的并发加载共享同一个 Promise，失败时清理缓存以便下次重试 */
+      function preloadImg(url) {
+        if (imgCache[url] && imgCache[url].complete && imgCache[url].naturalWidth > 0) {
+          return Promise.resolve(imgCache[url]);
+        }
+        if (imgPromises[url]) return imgPromises[url];
+
+        imgPromises[url] = new Promise(function (resolve, reject) {
+          var im = new Image();
+          im.decoding = "async";
+          im.onload = function () {
+            imgCache[url] = im;
+            var done = function () { resolve(im); };
+            if (im.decode) im.decode().then(done).catch(done);
+            else done();
+          };
+          im.onerror = function () {
+            delete imgCache[url];
+            delete imgPromises[url];
+            reject(new Error("bg load failed"));
+          };
+          im.src = url;
+        });
+        return imgPromises[url];
+      }
+
+      /* 延迟到空闲再预取下一张：不与首屏抢带宽，省流/2G/3G 下不预取 */
+      function schedulePrefetch(exclude, delayMs) {
+        var conn = navigator.connection || {};
+        if (conn.saveData || /2g|3g/.test(conn.effectiveType || "")) return;
+        clearTimeout(prefetchTimer);
+        var target = pickDifferent(exclude);
+        prefetchTimer = setTimeout(function () {
+          var run = function () {
+            preloadImg(target).then(function () {
+              prefetchedUrl = target;
+            }).catch(function () {
+              if (prefetchedUrl === target) prefetchedUrl = null;
+            });
+          };
+          if ("requestIdleCallback" in window) requestIdleCallback(run, { timeout: 2500 });
+          else run();
+        }, delayMs || 4000);
+      }
+
+      /* 按 cover 裁剪换算后采样「主内容真实包围盒」亮度，决定局部遮罩深浅 */
+      function updateScrimByLuminance(img) {
         try {
-          var w = 40, h = 24;
+          var vw = window.innerWidth, vh = window.innerHeight;
+          var s = Math.max(vw / img.naturalWidth, vh / img.naturalHeight);
+          var dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+          var ox = (vw - dw) / 2, oy = (vh - dh) / 2;
+          var r = mainEl.getBoundingClientRect();
+          var sx = Math.max(0, (r.left - ox) / s);
+          var sy = Math.max(0, (r.top - oy) / s);
+          var sw = Math.min(img.naturalWidth - sx, (r.width * .8) / s);
+          var sh = Math.min(img.naturalHeight - sy, r.height / s);
+          if (sw <= 0 || sh <= 0) return;
+
           var c = document.createElement("canvas");
-          c.width = w; c.height = h;
+          c.width = 24; c.height = 16;
           var ctx = c.getContext("2d");
-          ctx.drawImage(image, 0, 0, w, h);
-          var data = ctx.getImageData(0, 0, Math.round(w * 0.5), h).data; // 只看左半（文字所在）
+          ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 24, 16);
+          var data = ctx.getImageData(0, 0, 24, 16).data;
           var sum = 0, n = 0;
           for (var i = 0; i < data.length; i += 4) {
             sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
             n++;
           }
-          var lum = sum / n / 255;                 // 0(暗)~1(亮)
-          var mask = 0.30 + lum * 0.75;            // 映射到遮罩浓度
-          mask = Math.max(0.28, Math.min(1, mask));
-          document.documentElement.style.setProperty("--mask", mask.toFixed(2));
-        } catch (e) { /* 不支持就用默认浓度 */ }
+          var lum = sum / n / 255;
+          var alpha = Math.max(0.68, Math.min(1, 0.68 + (lum - 0.22) * 0.85));
+          root.style.setProperty("--scrim-alpha", alpha.toFixed(2));
+        } catch (e) { /* 跨域或不支持 canvas 时保持默认遮罩 */ }
       }
 
-      var pick = WALLPAPERS[Math.floor(Math.random() * WALLPAPERS.length)];
-      var img = new Image();
-      img.onload = function () {
-        bg.css("background-image", 'url("' + pick + '")').addClass("loaded");
-        $("body").removeClass("no-bg");
-        adaptMask(img);
-      };
-      img.onerror = function () {
-        if (!bg.hasClass("loaded")) { $("body").addClass("no-bg"); }
-      };
-      img.src = pick;
+      /* 让径向柔光始终跟随主文字块位置 */
+      var scrimRaf = 0;
+      function updateScrimPos() {
+        if (scrimRaf) return;
+        scrimRaf = requestAnimationFrame(function () {
+          scrimRaf = 0;
+          var r = mainEl.getBoundingClientRect();
+          var mx = Math.min(82, Math.max(18, (r.left + r.width * 0.34) / window.innerWidth * 100));
+          var my = Math.min(78, Math.max(20, (r.top + r.height * 0.48) / window.innerHeight * 100));
+          root.style.setProperty("--mx", mx.toFixed(1) + "%");
+          root.style.setProperty("--my", my.toFixed(1) + "%");
+        });
+      }
+      window.addEventListener("resize", updateScrimPos, { passive: true });
+      if ("ResizeObserver" in window) new ResizeObserver(updateScrimPos).observe(mainEl);
+      updateScrimPos();
 
-      /* ===================== 一言 ===================== */
-      var FALLBACK = { hitokoto: "万般皆是命，半点不由人。", from: "" };
-      var $box = $("#saying");
-      var $text = $("#saying-text");
+      function applyLayerImage(layer, url) {
+        layer.querySelector(".bg-drift").style.backgroundImage = 'url("' + url + '")';
+      }
+
+      var bgSwitchIcon = document.getElementById("bgSwitchIcon");
+      var bgSpinAngle = 0;
+      function switchWallpaper() {
+        if (bgSwitching || !WALLPAPERS.length) return;
+        bgSwitching = true;
+
+        bgSpinAngle += 120;
+        bgSwitchIcon.style.transform = "rotate(" + bgSpinAngle + "deg)";
+
+        /* 取出预取目标后立即清空，避免坏地址粘滞复用 */
+        var target = (prefetchedUrl && prefetchedUrl !== currentUrl) ? prefetchedUrl : pickDifferent(currentUrl);
+        prefetchedUrl = null;
+
+        var lockMs = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 50 : 1220;
+        preloadImg(target).then(function (img) {
+          var nextIdx = activeIdx === 0 ? 1 : 0;
+          var prevLayer = layers[activeIdx];
+          var nextLayer = layers[nextIdx];
+
+          applyLayerImage(nextLayer, target);
+          prevLayer.classList.remove("is-top");
+          void nextLayer.offsetWidth; /* 触发重绘，确保交叉淡化平滑 */
+
+          prevLayer.classList.remove("is-active");
+          nextLayer.classList.add("is-active", "is-top");
+
+          activeIdx = nextIdx;
+          currentUrl = target;
+          lastFailedBg = null;
+          updateScrimByLuminance(img);
+          schedulePrefetch(currentUrl, 800);
+
+          /* 锁与 1.2s 过渡对齐，避免仍在可见淡出的图层被换图 */
+          setTimeout(function () { bgSwitching = false; }, lockMs);
+        }).catch(function () {
+          lastFailedBg = target;
+          if (prefetchedUrl === target) prefetchedUrl = null;
+          bgSwitching = false;
+          showToast("这张壁纸加载失败，再点一下换另一张");
+        });
+      }
+
+      document.getElementById("bgSwitch").addEventListener("click", switchWallpaper);
+
+      /* 首屏图解码后采样亮度；预取下一张延迟到后台空闲时再做 */
+      preloadImg(currentUrl).then(function (im) {
+        updateScrimByLuminance(im);
+        schedulePrefetch(currentUrl, 4000);
+      }).catch(function () {});
+
+      /* ===================== 一言（点击文字换一句） ===================== */
+      var sayingBox = document.getElementById("sayingBox");
+      sayingBox.title = "点一下换一句";
+      var sayingText = document.getElementById("sayingText");
+      var sayingSrc = document.getElementById("sayingSrc");
       var sayingLoading = false;
 
       function renderSaying(d) {
-        var html = $("<div>").text(d.hitokoto).html();
-        if (d.from) { html += '<span class="src">—— ' + $("<div>").text(d.from).html() + "</span>"; }
-        $text.html(html);
+        sayingText.textContent = d.hitokoto || "万般皆是命，半点不由人。";
+        if (d.from) {
+          sayingSrc.textContent = "—— " + d.from;
+          sayingSrc.style.display = "";
+        } else {
+          sayingSrc.textContent = "";
+          sayingSrc.style.display = "none";
+        }
       }
 
       function loadSaying() {
-        if (sayingLoading) { return; }
+        if (sayingLoading) return;
         sayingLoading = true;
-        $box.addClass("swap");
-        $.ajax({ url: "https://v1.hitokoto.cn/?c=d&encode=json", dataType: "json", cache: false, timeout: 6000 })
-          .done(renderSaying)
-          .fail(function () { renderSaying(FALLBACK); })
-          .always(function () {
-            $box.removeClass("swap");
-            sayingLoading = false;
-          });
+        sayingBox.classList.add("swap");
+
+        var ctrl = ("AbortController" in window) ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 6000);
+
+        fetch("https://v1.hitokoto.cn/?c=d&encode=json", {
+          signal: ctrl ? ctrl.signal : undefined,
+          cache: "no-store"
+        }).then(function (res) {
+          if (!res.ok) throw new Error("http " + res.status);
+          return res.json();
+        }).then(function (d) {
+          clearTimeout(timer);
+          renderSaying(d && d.hitokoto ? d : { hitokoto: "万般皆是命，半点不由人。", from: "" });
+          sayingBox.classList.remove("swap");
+          sayingLoading = false;
+        }).catch(function () {
+          clearTimeout(timer);
+          renderSaying({ hitokoto: "万般皆是命，半点不由人。", from: "" });
+          sayingBox.classList.remove("swap");
+          sayingLoading = false;
+        });
       }
 
-      $box.on("click", loadSaying);
+      sayingBox.addEventListener("click", loadSaying);
       loadSaying();
 
-      /* ===================== 最新博文 =====================
-       * 博客（52xk.cc）也部署在 GitHub Pages 且返回 access-control-allow-origin: *，
-       * 因此浏览器可直连抓取，无需任何代理。
-       * 它是 Hexo 站点、无 RSS/JSON 接口，这里点击时直接拉首页 HTML，
-       * 用 DOMParser 解析出最新文章（标题 / 链接 / 日期 / 摘要），首次点击才请求。
-       */
-      var BLOG_URL = "https://52xk.cc/";
-      var $toggle = $(".posts-toggle");
-      var $pbody = $("#posts-body");
-      var postsLoaded = false;
-      var postsLoading = false;
+      /* ===================== 轻提示 & QQ 号复制 ===================== */
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("is-show"); }, 2800);
+      }
 
-      function esc(s) { return $("<div>").text(s == null ? "" : s).html(); }
-      function errHtml() {
-        return '<p class="posts-hint">没拉到博文，<a href="' + BLOG_URL +
-               '" target="_blank" rel="noopener">直接去博客看看 →</a></p>';
+      document.getElementById("qqLink").addEventListener("click", function () {
+        var qq = "2501521908";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(qq).then(function () {
+            showToast("QQ 号已复制：" + qq);
+          }).catch(function () {
+            showToast("QQ 号：" + qq + "（可手动复制）");
+          });
+        } else {
+          showToast("QQ：" + qq);
+        }
+      });
+
+      /* ===================== 最新博文面板 ===================== */
+      var BLOG_URL = "https://52xk.cc/";
+      var CACHE_KEY = "keshaowl_posts_v1";
+      var CACHE_TTL = 10 * 60 * 1000;
+      var panel = document.getElementById("postsPanel");
+      var toggle = document.getElementById("postsToggle");
+      var pbody = document.getElementById("postsBody");
+      var backdrop = document.getElementById("sheetBackdrop");
+      var postsState = "idle"; /* idle | loading | done */
+
+      function renderSkeleton() {
+        pbody.textContent = "";
+        for (var i = 0; i < 3; i++) {
+          var card = document.createElement("div");
+          card.className = "sk-card";
+          var l1 = document.createElement("div");
+          l1.className = "sk-line"; l1.style.width = "78%";
+          var l2 = document.createElement("div");
+          l2.className = "sk-line"; l2.style.width = "96%"; l2.style.height = "8px";
+          card.appendChild(l1); card.appendChild(l2);
+          pbody.appendChild(card);
+        }
+      }
+
+      function renderPosts(items) {
+        pbody.textContent = "";
+        items.forEach(function (item, i) {
+          var a = document.createElement("a");
+          a.className = "post-card";
+          a.href = item.href;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.style.animationDelay = (i * 45) + "ms";
+
+          var t = document.createElement("span");
+          t.className = "post-card-title";
+          t.textContent = item.title;
+          a.appendChild(t);
+
+          if (item.date) {
+            var d = document.createElement("span");
+            d.className = "post-card-date";
+            d.textContent = item.date;
+            a.appendChild(d);
+          }
+          if (item.desc) {
+            var desc = document.createElement("span");
+            desc.className = "post-card-desc";
+            desc.textContent = item.desc;
+            a.appendChild(desc);
+          }
+          pbody.appendChild(a);
+        });
+      }
+
+      function renderPostsError() {
+        pbody.textContent = "";
+        var p = document.createElement("p");
+        p.className = "posts-hint";
+        p.appendChild(document.createTextNode("暂时没拉到博文，"));
+        var a = document.createElement("a");
+        a.href = BLOG_URL; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "直接去博客看看 →";
+        p.appendChild(a);
+        pbody.appendChild(p);
+      }
+
+      function readCache() {
+        try {
+          var raw = sessionStorage.getItem(CACHE_KEY);
+          if (!raw) return null;
+          var obj = JSON.parse(raw);
+          if (obj && Array.isArray(obj.items) && obj.items.length && Date.now() - obj.ts < CACHE_TTL) {
+            return obj.items;
+          }
+        } catch (e) {}
+        return null;
+      }
+
+      function writeCache(items) {
+        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), items: items })); } catch (e) {}
       }
 
       function loadPosts() {
-        if (postsLoaded || postsLoading) { return; }
-        postsLoading = true;
-        $pbody.html('<p class="posts-hint">正在加载……</p>');
-        $.ajax({ url: BLOG_URL, dataType: "html", timeout: 9000 })
-          .done(function (html) {
-            var doc = new DOMParser().parseFromString(html, "text/html");
-            var items = doc.querySelectorAll(".home-post-item");
-            if (!items.length) { $pbody.html(errHtml()); return; }
-            var out = "";
-            var max = Math.min(items.length, 5);
-            for (var i = 0; i < max; i++) {
-              var a = items[i].querySelector(".home-post-title a");
-              if (!a) { continue; }
-              var title = (a.textContent || "").trim();
-              var href = new URL(a.getAttribute("href"), BLOG_URL).href;
-              var dEl = items[i].querySelector(".home-post-history");
-              var date = dEl ? (dEl.textContent || "").trim().split(" ")[0] : "";
-              var cEl = items[i].querySelector(".home-post-content");
-              var desc = cEl ? (cEl.textContent || "").replace(/\s+/g, " ").trim() : "";
-              out += '<a class="post-card" href="' + esc(href) + '" target="_blank" rel="noopener">' +
-                       '<span class="post-card-title">' + esc(title) + '</span>' +
-                       (date ? '<span class="post-card-date">' + esc(date) + '</span>' : '') +
-                       (desc ? '<span class="post-card-desc">' + esc(desc) + '</span>' : '') +
-                     '</a>';
-            }
-            $pbody.html(out || errHtml());
-            postsLoaded = !!out;
-          })
-          .fail(function () { $pbody.html(errHtml()); })
-          .always(function () { postsLoading = false; });
+        if (postsState === "loading" || postsState === "done") return;
+
+        var cached = readCache();
+        if (cached) {
+          postsState = "done";
+          renderPosts(cached);
+          return;
+        }
+
+        postsState = "loading";
+        renderSkeleton();
+
+        var ctrl = ("AbortController" in window) ? new AbortController() : null;
+        var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 9000);
+
+        fetch(BLOG_URL, { signal: ctrl ? ctrl.signal : undefined }).then(function (res) {
+          if (!res.ok) throw new Error("http " + res.status);
+          return res.text();
+        }).then(function (html) {
+          clearTimeout(timer);
+          var doc = new DOMParser().parseFromString(html, "text/html");
+          var nodes = doc.querySelectorAll(".home-post-item");
+          var items = [];
+          for (var i = 0; i < nodes.length && items.length < 5; i++) {
+            var a = nodes[i].querySelector(".home-post-title a");
+            if (!a) continue;
+            var title = (a.textContent || "").trim();
+            if (!title) continue;
+            var href = new URL(a.getAttribute("href"), BLOG_URL).href;
+            var dEl = nodes[i].querySelector(".home-post-history");
+            var date = dEl ? (dEl.textContent || "").trim().split(" ")[0] : "";
+            var cEl = nodes[i].querySelector(".home-post-content");
+            var desc = cEl ? (cEl.textContent || "").replace(/\s+/g, " ").replace(/^\s*前言[:：\s]*/, "").trim() : "";
+            items.push({ title: title, href: href, date: date, desc: desc });
+          }
+          if (!items.length) {
+            postsState = "idle";
+            renderPostsError();
+            return;
+          }
+          postsState = "done";
+          writeCache(items);
+          renderPosts(items);
+        }).catch(function () {
+          clearTimeout(timer);
+          postsState = "idle";
+          renderPostsError();
+        });
+      }
+
+      function isSideMode() {
+        return window.matchMedia("(min-width: 1280px)").matches;
       }
 
       function openPanel() {
-        $("body").addClass("posts-open");
-        $toggle.attr("aria-expanded", "true");
+        body.classList.add("posts-open");
+        panel.classList.add("is-open");
+        panel.inert = false;
+        panel.setAttribute("aria-hidden", "false");
+        toggle.setAttribute("aria-expanded", "true");
+        document.getElementById("postsClose").focus({ preventScroll: true });
         loadPosts();
       }
-      function closePanel() {
-        $("body").removeClass("posts-open");
-        $toggle.attr("aria-expanded", "false");
+
+      function closePanel(returnFocus) {
+        body.classList.remove("posts-open");
+        panel.classList.remove("is-open");
+        panel.inert = true;
+        panel.setAttribute("aria-hidden", "true");
+        toggle.setAttribute("aria-expanded", "false");
+        if (returnFocus) toggle.focus({ preventScroll: true });
       }
 
-      $toggle.on("click", function (e) {
-        e.preventDefault();
-        if ($("body").hasClass("posts-open")) { closePanel(); } else { openPanel(); }
+      toggle.addEventListener("click", function () {
+        if (body.classList.contains("posts-open")) closePanel(false);
+        else openPanel();
       });
-      $("#posts-close").on("click", closePanel);
-      $(document).on("keydown", function (e) {
-        if (e.key === "Escape") { closePanel(); }
+      document.getElementById("postsClose").addEventListener("click", function () { closePanel(true); });
+      backdrop.addEventListener("click", function () { closePanel(true); });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && body.classList.contains("posts-open")) closePanel(true);
       });
-    });
+
+      /* 桌面浮层模式下点击外部区域收起 */
+      document.addEventListener("click", function (e) {
+        if (!body.classList.contains("posts-open") || !isSideMode()) return;
+        if (!panel.contains(e.target) && !toggle.contains(e.target)) closePanel(false);
+      });
+    })();
   </script>
 </body>
 </html>
